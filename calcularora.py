@@ -1,56 +1,81 @@
-# Este código calcula as operações básicas das funções da calculadora.
+import tkinter as tk
+from tkinter import messagebox
 
-def somar(x, y):
-    return x + y
+def clicar_numero(valor):
+    atual = display.get()
+    display.delete(0, tk.END)
+    display.insert(tk.END, atual + str(valor))
 
-def subtrair(x, y):
-    return x - y
+def clicar_operador(operador):
+    atual = display.get()
+    if atual and atual[-1] not in '+-*/':
+        display.insert(tk.END, operador)
 
-def multiplicar(x, y):
-    return x * y
+def limpar():
+    display.delete(0, tk.END)
 
-def dividir (x, y):
-    if y == 0:
-        return "Erro! Divisão por zero não é permitida."
+def calcular():
+    expressao = display.get()
+    if not expressao:
+        messagebox.showerror("Erro", "Digite uma expressão.")
+        return
+    try:
+        resultado = eval(expressao, {"__builtins__": {}})
+        display.delete(0, tk.END)
+        display.insert(tk.END, str(resultado))
+    except ZeroDivisionError:
+        messagebox.showerror("Erro", "Divisão por zero.")
+        limpar()
+    except Exception:
+        messagebox.showerror("Erro", "Expressão inválida.")
+        limpar()
+
+# JANELA
+janela = tk.Tk()
+janela.title("Calculadora - Joseilda")
+janela.geometry("300x400")
+
+display = tk.Entry(janela, font=("Arial", 20), bg="#615252", fg="white", bd=0, justify="right")
+display.grid(row=0, column=0, columnspan=4, padx=10, pady=20, ipady=20, sticky="nsew")
+
+botoes = [
+    ('7', 1, 0), ('8', 1, 1), ('9', 1, 2), ('/', 1, 3),
+    ('4', 2, 0), ('5', 2, 1), ('6', 2, 2), ('*', 2, 3),
+    ('1', 3, 0), ('2', 3, 1), ('3', 3, 2), ('-', 3, 3),
+    ('0', 4, 0), ('.', 4, 1), ('=', 4, 2), ('+', 4, 3),
+]
+
+for i in range(5):
+    janela.grid_rowconfigure(i, weight=1)
+
+for j in range(4):
+    janela.grid_columnconfigure(j, weight=1)
+
+for texto, linha, coluna in botoes:
+
+    if texto in '0123456789.':
+        cor_bg = "#807676"
+        comando = lambda v=texto: clicar_numero(v)
+
+    elif texto in '+-*/':
+        cor_bg = "#DF80A9"
+        comando = lambda x=texto: clicar_operador(x)
+
+    elif texto == '=':
+        cor_bg = "#4CAF50"
+        comando = calcular
+
     else:
-        return x / y
-    
-    
-def calculadora():
-    print("\nSelecione a operação:\n")
-    print("1. Adição")
-    print("2. Subtração")
-    print("3. Multiplicação")
-    print("4. Divisão")
-    print("5. Sair")
+        cor_bg = "#9D9BA3"
+        comando = limpar
 
-    while True:
-        escolha = input("Digite a opção (1/2/3/4/5): ")
+    tk.Button(
+        janela,
+        text=texto,
+        font=("Arial", 18),
+        bg=cor_bg,
+        fg="white",
+        command=comando
+    ).grid(row=linha, column=coluna, padx=5, pady=5, sticky="nsew")
 
-        if escolha in ('1', '2', '3', '4'):
-            try:
-                num1 = float(input("Pimeiro número: "))
-                num2 = float(input("Segundo número: "))
-            except ValueError:
-                    print("Erro! Por favor, digite um número.")
-                    continue
-
-            if escolha == '1':
-                    print(num1, "+", num2, "=", somar(num1, num2))
-            elif escolha == '2':
-                    print(num1, "-", num2, "=", subtrair(num1, num2))
-            elif escolha == '3':
-                    print(num1, "*", num2, "=", multiplicar(num1, num2))
-            elif escolha == '4':
-                    resultado = dividir(num1, num2)
-                    print(num1, "/", num2, "=", resultado)
-
-            elif escolha == '5':
-                    print(" Saindo da calculadora.")
-                    break
-            else: print("E escolha inválida. por favor, escolha uma opção válida.")
-
-calculadora()
-
-
-
+janela.mainloop()
